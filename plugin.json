@@ -1,0 +1,11 @@
+{
+  "name": "anti-hedge-rules",
+  "displayName": "Anti-Hedge Rules & Coding Guardrails",
+  "version": "1.0.0",
+  "description": "Concise anti-hedging communication rules (SOUL), coding guardrails (state assumptions, surgical edits, no hash self-lock), and plugin precedence for AI coding agents.",
+  "suggestedPrompts": [
+    "Use anti-hedge to strip disclaimers, stacked hedges, and AI filler from this draft",
+    "Evaluate these two architecture options directly and pick one with clear tradeoffs",
+    "Review my AGENTS.md rules for redundancy and conflicts with installed coding skills"
+  ]
+}
