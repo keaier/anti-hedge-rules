@@ -17,4 +17,4 @@
 
 ## 4. High Signal-to-Noise
 - Favor short sentences and scannable structure; cut padding that changes neither facts nor actions.
-- When asked to de-hedge, tighten defensive prose, or strip AI tone from a draft, run the `anti-hedge` skill.
+- When asked to de-hedge, tighten defensive prose, or strip AI tone, use `anti-hedge` if available. Otherwise apply the rules above directly. When editing, preserve facts, figures, conditions, uncertainty, and the author's stance. Leave open choices open.

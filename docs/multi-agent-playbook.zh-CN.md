@@ -20,11 +20,11 @@
 
 ### 坑 1：同类审查技能抢触发（`ponytail-review` vs `code-review`）
 同时装了 `ponytail` 和 `mattpocock/skills` 后，两者都有高度重合的触发词（`review this`、`code review`、`review my PR`）：
-- `code-review` 偏团队 PR/Spec 工作流，要求指定 Git 基准点并对照需求文档审 diff；
+- `code-review` 需要一个有效的 Git 比较基准（分支、标签或提交），且 `git diff <基准>...HEAD` 必须有改动。未指定基准时先询问。它会检查代码规范，有需求文档时再对照需求。找不到文档时先询问，用户确认没有后跳过需求检查。
 - `ponytail-review` 不挑有没有 Git 或需求文档，且强制顺调用链查**未改动文件**会不会被改崩。
 
-**不改任何 Skill 的解法**：只在全局 `AGENTS.md` 加一句话分工：
-> 日常改完代码排雷与查跨文件回归优先用 `/ponytail-review`，需按 Git 基准点或 Spec 需求文档做双轨审查时用 `code-review`。
+在全局 `AGENTS.md` 里写明分工即可。
+> 日常排查和跨文件回归检查优先用 `/ponytail-review`。按 Git 基准审查时，先确认基准有效且 `git diff <基准>...HEAD` 有改动，再用 `code-review`。需求文档可选。相应技能不可用时直接审查。
 
 既有 Skill 一行不动，也不怕插件升级覆盖。
 
@@ -52,13 +52,19 @@ Codex 下 `ponytail` 的 `SessionStart` 钩子默认会跑 `ponytail-map.js` 扫
 | 首轮注入字符数 | `4,957` 字符 | `2,859` 字符 | **减少 42%（去掉 2,098 字符噪音）** |
 | `ponytail` 编码规则正文 | 完整保留 | 完整保留 | **零功能损失** |
 
-一行系统用户环境变量即可零侵入关闭（随时可撤回）：
+这个设置会影响当前用户的所有工作区。先记下原有的用户级 `PONYTAIL_MAP` 值。每次只运行所需的一段，执行后重启 Codex。
+
+**关闭代码地图扫描**
 
 ```powershell
-# Windows PowerShell（设完重启 Codex 生效）
 [Environment]::SetEnvironmentVariable('PONYTAIL_MAP', '0', 'User')
+```
 
-# 恢复默认扫描
+**恢复原设置**
+
+原先未设置此变量时，运行下面的命令。若原先有自定义值，把 `$null` 换成用单引号括起来的原值。
+
+```powershell
 [Environment]::SetEnvironmentVariable('PONYTAIL_MAP', $null, 'User')
 ```
 
@@ -72,6 +78,6 @@ Codex 下 `ponytail` 的 `SessionStart` 钩子默认会跑 `ponytail-map.js` 扫
 
 ---
 
-## 四、核心经验：常驻规则控制在 30 行内
+## 四、本项目如何精简常驻规则
 
-规则文件超过 150 行后，模型对每条规则的遵守率都会明显衰减。把常驻 `AGENTS.md` 压在 **30 行以内**（沟通准则 + 禁止哈希自锁 + 代码修改纪律 + 插件优先级），把重型流程（TDD、深度改稿去叠甲、代码审查）全部下沉为按需加载的 Skill，才是长久不膨胀、不烧额度的解法。
+我们按使用频率决定哪些规则常驻。这套配置用 **28 行** `AGENTS.md` 写明沟通准则、禁止哈希自锁、代码修改纪律和插件优先级。测试驱动开发、改稿和代码审查等流程只在相关任务中加载。

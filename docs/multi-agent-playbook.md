@@ -20,11 +20,11 @@ Running multiple coding/assistant agents fails fast when every tool tries to do 
 
 ### Pitfall 1: Overlapping Review Skills (`ponytail-review` vs `code-review`)
 Installing `ponytail` alongside `mattpocock/skills` puts two strong review skills in the same environment with overlapping triggers ("review this", "code review", "review my PR"):
-- `code-review` expects a Git base ref and formal spec/issue doc, running dual subagents against the diff.
+- `code-review` requires a valid Git base (branch, tag, or commit) and a nonempty `git diff <base>...HEAD`. Ask for the base if none was given. The skill checks coding standards and compares changes with a spec when available. If no spec turns up, ask the user and skip the spec check if they confirm there is none.
 - `ponytail-review` works even without Git/specs and greps callers outside the diff to catch cross-file breakage.
 
-**Fix without editing either skill:** Add a single routing rule to global `AGENTS.md`:
-> Use `/ponytail-review` for day-to-day bug hunting and cross-file regression checks, and `code-review` when auditing against a Git base ref or formal spec.
+Add this routing rule to your global `AGENTS.md`.
+> Prefer `/ponytail-review` for routine checks and cross-file regressions. For a review against a Git base, verify the base and confirm `git diff <base>...HEAD` is nonempty before using `code-review`. A spec is optional. If the relevant skill is unavailable, review directly.
 
 This survives plugin upgrades and leaves upstream skills untouched.
 
@@ -53,13 +53,19 @@ In a **mixed root workspace** containing docs, archives, or vendored diagnostic 
 | Injected first-turn context | `4,957` chars | `2,859` chars | **-42% (-2,098 chars of noise)** |
 | Ponytail coding rules intact | Yes | Yes | Zero loss |
 
-Set it once as a user environment variable (zero plugin file edits, instantly reversible):
+This setting affects all workspaces for the current user. Record the previous user-level value of `PONYTAIL_MAP` first. Run only the block you need, then restart Codex.
+
+**Disable the code map scan**
 
 ```powershell
-# Windows PowerShell (restart Codex afterward)
 [Environment]::SetEnvironmentVariable('PONYTAIL_MAP', '0', 'User')
+```
 
-# Revert anytime
+**Restore the previous setting**
+
+Use the command below if the variable was originally unset. If it had a custom value, replace `$null` with that value in single quotes.
+
+```powershell
 [Environment]::SetEnvironmentVariable('PONYTAIL_MAP', $null, 'User')
 ```
 
@@ -73,6 +79,6 @@ Adding an explicit **No Hash Self-Lock** clause stops agents from equating "unch
 
 ---
 
-## 4. Keep Global Rules Under ~40 Lines
+## 4. How this project keeps global rules short
 
-Community experience and empirical tests converge on the same lesson: bloating `AGENTS.md` past 150–200 lines degrades adherence on every rule inside it. Our entire global rule set (`SOUL` + `No Hash Self-Lock` + `Coding Discipline` + `Plugin Precedence`) fits in **~30 lines**, leaving specialized checklists (TDD, deep design, anti-hedge draft rewriting, code review) to load on demand as skills.
+We decide which rules to keep active based on how often we use them. This project's **28-line** `AGENTS.md` covers communication, hash self-locks, coding discipline, and plugin precedence. We load test-driven development, draft editing, and code review workflows on demand.

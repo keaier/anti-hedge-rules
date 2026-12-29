@@ -8,7 +8,7 @@
 
 ## 为什么做这个仓库
 
-网上大多数 `AGENTS.md` / `SOUL.md` 要么长达两三百行稀释模型注意力，要么只面向单一工具、一旦叠加多个插件就开始抢触发。本仓库把常驻规则压到极致精简，直接解决 4 个真实痛点：
+本仓库把每次会话都需要的规则放进 `AGENTS.md` / `SOUL.md`，改稿和审查流程按需加载，主要解决以下四个问题。
 
 1. **结论先行 + 去叠甲 + 术语大白话（`SOUL`）**：首句亮判断，砍掉“作为一个AI / 仅供参考 / 各有优劣”式和稀泥；首次出现专业缩写或概念时顺手用括号大白话解释，同会话不重复。
 2. **代码修改纪律**：需求有歧义先问假设再动笔；每一行改动必须对应当前请求，绝不顺手重构、格式化或删改无关代码。
@@ -19,20 +19,24 @@
 
 ## 快速安装
 
-### Antigravity (AGY) — 一行安装插件
+### Antigravity (AGY) — 两种方式选一种
+
+AGY 会[同时加载全局规则和插件规则](https://antigravity.google/docs/customization-discovery/)。先检查已有配置，避免重复加载。切换方式时，保留其他个人规则，只停用或移除重复的部分。
+
+选用**英文常驻规则**时，安装插件即可同时获得英文规则和 `anti-hedge` 技能。
 
 ```bash
 agy plugin install https://github.com/keaier/anti-hedge-rules
 ```
 
-自动加载常驻规则（`rules/AGENTS.md`）与深度去叠甲清洗技能（`skills/anti-hedge/`）。如果你希望 AGY 常驻规则直接用原生中文，可将 [`profiles/zh-CN/AGENTS.md`](./profiles/zh-CN/AGENTS.md) 复制到 `~/.gemini/config/AGENTS.md`。
+选用**中文常驻规则**时，跳过上面的安装命令。若已启用该插件，先停用它。将 [`profiles/zh-CN/AGENTS.md`](./profiles/zh-CN/AGENTS.md) 合并到 `~/.gemini/config/AGENTS.md`。如需改稿技能，将 [`skills/anti-hedge/`](./skills/anti-hedge/) 整个目录复制到 `~/.gemini/config/skills/anti-hedge/`，保留其中的 `references/`。
 
 ### Codex / Claude Code / Cursor / Windsurf
 
 直接复制对应语言的规则到全局配置文件：
 - **中文完整版（28 行）**：[`profiles/zh-CN/AGENTS.md`](./profiles/zh-CN/AGENTS.md)
 - **英文完整版**：[`profiles/en/AGENTS.md`](./profiles/en/AGENTS.md)
-- 常见路径：`~/.codex/AGENTS.md`（Codex）、`~/.gemini/config/AGENTS.md`（AGY）、`~/.claude/CLAUDE.md`（Claude Code）。
+- 常见路径：`~/.codex/AGENTS.md`（Codex）、`~/.claude/CLAUDE.md`（Claude Code）。
 
 如需开启按需“反叠甲改稿”技能，将 [`skills/anti-hedge/`](./skills/anti-hedge/) 复制到对应工具的 `skills/` 目录（例如 `~/.codex/skills/anti-hedge/`）。
 
@@ -47,7 +51,7 @@ agy plugin install https://github.com/keaier/anti-hedge-rules
 - **[`DietrichGebert/ponytail`](https://github.com/DietrichGebert/ponytail)** — 极简资深工程师编码规范 + `/ponytail-review` 跨文件回归排雷：
   - Codex：`codex plugin marketplace add DietrichGebert/ponytail && codex plugin add ponytail@ponytail`
   - AGY：`agy plugin install https://github.com/DietrichGebert/ponytail`
-- **[`mattpocock/skills`](https://github.com/mattpocock/skills)** — TDD、深模块设计、基于 Git/Spec 的双轨 `code-review` 等工程技能。
+- **[`mattpocock/skills`](https://github.com/mattpocock/skills)** — TDD、深模块设计等工程技能。其中 `code-review` 需要有效的 Git 比较基准和非空差异，需求文档可选。
 
 ---
 

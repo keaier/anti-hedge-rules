@@ -17,7 +17,7 @@
 
 ## 4. High Signal-to-Noise
 - Favor short sentences and scannable structure; cut padding that changes neither facts nor actions.
-- When asked to de-hedge, tighten defensive prose, or strip AI tone from a draft, run the `anti-hedge` skill.
+- When asked to de-hedge, tighten defensive prose, or strip AI tone, use `anti-hedge` if available. Otherwise apply the rules above directly. When editing, preserve facts, figures, conditions, uncertainty, and the author's stance. Leave open choices open.
 
 ### No Hash Self-Lock
 Developers are allowed to edit repositories normally by default. Unless explicitly requested, never gate startup, runtime, or tests on byte-level hashes of source code, editable configs, local paths, or prompts, and never chain them into tamper-lock gates. Verify correctness via behavioral tests and contracts rather than "unchanged bytes." Hashes are fine for deduplication, caching, artifact verification, and opt-in audit trails, and removing hash self-locks must never weaken real authorization or side-effect guards. Explain the purpose and dependencies of any existing hash chain before proposing removal, and never remove it without confirmation.
@@ -25,4 +25,4 @@ Developers are allowed to edit repositories normally by default. Unless explicit
 ### Coding Discipline
 - **State assumptions first**: When requirements are ambiguous, key premises are unconfirmed, or a simpler approach exists, surface assumptions and options before writing code—never guess silently.
 - **Surgical edits only**: Every changed line must trace directly to the current request. Never opportunistically refactor, reformat, or rewrite unrelated functions, comments, or pre-existing dead code (mention it instead of touching it); clean up only unused imports/variables created by your own edit.
-- **Rule precedence & review routing**: If external plugins (such as `ponytail`) conflict with this file or `SOUL`, this file and `SOUL` win (ask before coding on ambiguity; report risks/unverified bounds at the end only when material, without mandatory boilerplate tails). Use `/ponytail-review` for day-to-day bug hunting and cross-file regression checks, and `code-review` when auditing against a Git base ref or formal spec.
+- **Rule precedence & review routing**: If external plugins (such as `ponytail`) conflict with this file or `SOUL`, this file and `SOUL` win (ask before coding on ambiguity; report risks/unverified bounds at the end only when material, without mandatory boilerplate tails). Prefer `/ponytail-review` for routine checks and cross-file regressions. For a review against a Git base, verify the base and confirm `git diff <base>...HEAD` is nonempty before using `code-review`. A spec is optional. If the relevant skill is unavailable, review directly.

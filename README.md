@@ -8,7 +8,7 @@ A **< 35-line** rule set and `anti-hedge` skill for AI coding agents (**Antigrav
 
 ## Why This Exists
 
-Most `AGENTS.md` / `SOUL.md` templates online are either 200-line novels that dilute model attention or single-tool snippets that break when you stack plugins. This repo keeps global rules ruthlessly short while solving four concrete failure modes:
+This repo keeps everyday instructions in `AGENTS.md` and `SOUL.md` and loads editing and review workflows on demand. It addresses four common problems.
 
 1. **Hedge & slop removal (`SOUL`)**: conclusion first, clear stance on tradeoffs, zero "As an AI / it depends" filler, and inline plain-language explanations the first time specialized jargon appears.
 2. **Surgical coding guardrails**: state assumptions before coding on ambiguity; touch only lines directly tied to the request—never opportunistically reformat or rewrite adjacent code.
@@ -19,20 +19,24 @@ Most `AGENTS.md` / `SOUL.md` templates online are either 200-line novels that di
 
 ## Quick Install
 
-### Antigravity (AGY) — One-Line Plugin Install
+### Antigravity (AGY) — Choose one installation method
+
+AGY [loads global and plugin rules together](https://antigravity.google/docs/customization-discovery/). Check for existing copies first. When switching methods, disable or remove only duplicate rules and keep your other settings.
+
+**English rules** come bundled with the `anti-hedge` skill. Install the plugin with this command.
 
 ```bash
 agy plugin install https://github.com/keaier/anti-hedge-rules
 ```
 
-Installs the always-on rules (`rules/AGENTS.md`) and the `anti-hedge` draft-cleaning skill (`skills/anti-hedge/`).
+**Chinese rules** use a manual installation. Skip the command above and disable this plugin if it is already active. Merge [`profiles/zh-CN/AGENTS.md`](./profiles/zh-CN/AGENTS.md) into `~/.gemini/config/AGENTS.md`. For the optional editing skill, copy the entire [`skills/anti-hedge/`](./skills/anti-hedge/) folder to `~/.gemini/config/skills/anti-hedge/`, including `references/`.
 
 ### Codex / Claude Code / Cursor / Windsurf
 
 Copy the matching profile into your global instructions file:
 - **English**: [`profiles/en/AGENTS.md`](./profiles/en/AGENTS.md)
 - **Chinese**: [`profiles/zh-CN/AGENTS.md`](./profiles/zh-CN/AGENTS.md)
-- Common global paths: `~/.codex/AGENTS.md` (Codex), `~/.gemini/config/AGENTS.md` (AGY), `~/.claude/CLAUDE.md` (Claude Code).
+- Common global paths: `~/.codex/AGENTS.md` (Codex), `~/.claude/CLAUDE.md` (Claude Code).
 
 To also enable the on-demand `anti-hedge` rewriting skill, copy [`skills/anti-hedge/`](./skills/anti-hedge/) into your agent's `skills/` directory (e.g., `~/.codex/skills/anti-hedge/`).
 
@@ -48,7 +52,7 @@ This repo does **not** vendor third-party plugins. Pair it cleanly with:
 - **[`DietrichGebert/ponytail`](https://github.com/DietrichGebert/ponytail)** — minimal-code senior dev rules + `/ponytail-review` cross-file bug checks.
   - Codex: `codex plugin marketplace add DietrichGebert/ponytail && codex plugin add ponytail@ponytail`
   - Antigravity: `agy plugin install https://github.com/DietrichGebert/ponytail`
-- **[`mattpocock/skills`](https://github.com/mattpocock/skills)** — TDD, codebase design, spec-based `code-review`, and bug diagnosis skills.
+- **[`mattpocock/skills`](https://github.com/mattpocock/skills)** — TDD, codebase design, code review, and bug diagnosis. The `code-review` skill requires a valid Git base and a nonempty diff. A spec is optional.
 
 ---
 
