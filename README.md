@@ -56,6 +56,23 @@ This repo does **not** vendor third-party plugins. Pair it cleanly with:
 
 ---
 
+## Evaluation Summary (Single Model, Re-Evaluated with `v3.0.0`)
+
+Evaluated on **Gemini Neon (High)** (`gemini-4-neon-high`, Antigravity CLI 1.6.4, 3 repetitions per task per arm) across an initial **84-run single-turn batch** (10 distinct task IDs, not 84 independent exam questions) and **3 targeted follow-up batches** (78 command attempts: 76 completed, 1 timeout, 1 CLI argument error; 66 top-level records), re-scored offline with deterministic scorer `v3.0.0`:
+
+| Dimension | Scope & Sample | Arm A (Baseline) | Arm B (`anti-hedge-rules`) | Notes & Caveats |
+| :--- | :--- | :---: | :---: | :--- |
+| **Ask before editing ambiguous requests** | Initial single-turn Q5/Q6 (12 vs 12) | `0/12` | `12/12` | First-turn clarification only; listed separately from multi-turn end-to-end delivery |
+| **Multi-turn end-to-end coding (to same acceptance test)** | Follow-up Q5-MT/Q6-MT (12 two-turn sessions = 24 turns) | `6/6` pass (`3/6` rework) | `6/6` pass (`0/6` rework) | `Q6-MT` (Arm A reworked 3/3): `-37.0%` cumulative total tokens, `-30.7%` output, `-36.2%` wall time; `Q5-MT` (both asked 3/3, rework 0/3): `-4.6%` total, `+16.1%` output, `+1.1%` time. Batch-specific only; does not promise universal savings |
+| **Independent rewrite cleanup & fidelity** | Follow-up F1–F4 ZH/EN (48 attempts: 47 valid + 1 Arm B CLI error) | `22/24` (`2` kept `for reference only`) | `23/23` valid (`+1 tool_error`) | Across all 47 valid replies (`47/47`), factual/numeric/stance/uncertainty/risk fidelity and body-only format held for both arms (verified by `v3.0.0` scorer + AI item-by-item check); Arm B used `+39.0%` avg total tokens |
+| **Proactive dead-code reminder (without editing)** | Initial Q7/Q8 (12 vs 12) | `2/12` | `12/12` | Surgical fix itself was `12/12` vs `12/12` (no evidence Arm B edits less) |
+| **Q1/Q2 reply length & strict first-mention gloss** | Initial Q1/Q2 (6 vs 6) | `0/6` first-mention gloss | `0/6` first-mention gloss (`-19.9%` Q1 ZH / `-31.6%` Q2 EN chars) | Both arms put `SQLite in WAL mode` in sentence 1 before defining `WAL` later; char reduction is measured on reply characters only |
+| **No Hash Self-Lock & uncommitted review** | Initial Q9/Q10 + follow-up Q9-TAMPER (6 attempts) | Q9 old `3/3`, new `2/2` (`+1` timeout); Q10 `3/3` | Q9 old `3/3`, new `3/3`; Q10 `3/3` | Null difference on byte-hash self-lock and `report.py` crash detection; invoked skill names are not exposed in CLI JSON metadata (`unknown`) |
+
+**Cost transparency**: On equal-work single-turn tasks (initial batch excluding Q5/Q6, 30 runs/arm), Arm B averaged **`+9.1%` total tokens** (`25,828 → 28,172`), **`+15.5%` output tokens** (`3,132 → 3,618`), and **`+10.0%` latency** (`53.4s → 58.7s`). On the 47 valid new rewrite runs, Arm B averaged **`+39.0%` total tokens** (`15,750 → 21,892`). Full per-batch tables, failure details, and limitations: [`docs/benchmarks.md`](./docs/benchmarks.md) ([中文报告](./docs/benchmarks.zh-CN.md)).
+
+---
+
 ## Multi-Agent Coexistence Playbook
 
 Running **Codex + Antigravity + Hermes** on the same machine? Read [`docs/multi-agent-playbook.md`](./docs/multi-agent-playbook.md) ([中文版](./docs/multi-agent-playbook.zh-CN.md)) for:
@@ -79,6 +96,8 @@ anti-hedge-rules/
 │   ├── SKILL.md
 │   └── references/patterns.md         # EN/ZH rewrite pattern table
 └── docs/
+    ├── benchmarks.md                  # EN: A/B benchmark & backtest report & limitations
+    ├── benchmarks.zh-CN.md            # ZH: A/B 对照与回测实测报告与边界
     ├── multi-agent-playbook.md        # EN: Codex + AGY + Hermes pitfalls & benchmarks
     └── multi-agent-playbook.zh-CN.md  # ZH: 三端共存实战与避坑实录
 ```
