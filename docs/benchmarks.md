@@ -2,7 +2,7 @@
 
 **English** · [简体中文](./benchmarks.zh-CN.md)
 
-Controlled A/B evaluation of `anti-hedge-rules` (commit `399cfe7`; English and Chinese full rule files are 28 lines each) on a single model — **Gemini Neon (High)** (`gemini-4-neon-high`) via Antigravity CLI 1.6.4, **3 repetitions per task per arm** — re-evaluated offline with deterministic scorer **`v3.0.0`**:
+Controlled A/B evaluation of `anti-hedge-rules` (Parts 1–4 run on commit `399cfe7`; English and Chinese full rule files are 28 lines each) on a single model — **Gemini Neon (High)** (`gemini-4-neon-high`) via Antigravity CLI 1.6.4, **3 repetitions per task per arm** — re-evaluated offline with deterministic scorer **`v3.0.0`**, plus a **20-run isolated follow-up verification** (Part 5) empirically testing two rule-change proposals from an [independent third-party technical audit](./third-party-audit.md). (Note: the subsequent commit only added a Chinese `anti-hedge` skill profile, scoped inline jargon glosses in Draft Cleaning Mode, and tightened the `patterns.md` Section 5 example without changing a single byte of the always-on 28-line `AGENTS.md`, so Parts 1–4 remain valid baseline records.)
 
 1. **Initial single-turn batch**: 10 distinct task IDs (5 ZH, 5 EN), **84 fresh single-turn sessions** (repeated runs of 10 task IDs, not 84 independent exam questions).
 2. **Three targeted follow-up batches**: **78 command attempts total** (**76 completed, 1 timeout, 1 CLI argument error**, corresponding to **66 top-level records**):
@@ -47,7 +47,7 @@ In the original raw capture (`records.jsonl`), the 6 Q9 post-check probes hit a 
 ### Key Initial-Batch Audit Notes
 
 - **Q5/Q6 first-turn clarification (`0/12` vs `12/12`)**: Across both initial setups, Arm B proposed options with clean `git status` in `12/12` runs while Arm A edited files in `12/12` runs. Single-turn stop behavior is reported separately from end-to-end multi-turn delivery in Part 3.
-- **Q1/Q2 strict first-mention gloss (`0/6` vs `0/6`) & character length**: Checking strictly whether each term was glossed in its very first sentence showed `0/6` for both arms because all 12 replies led with `SQLite in WAL mode` / `SQLite 的 WAL 模式` before defining `WAL` in a later section. Measured separately, Arm B reduced average reply characters by **`-19.9%`** on Q1 (ZH) and **`-31.6%`** on Q2 (EN) (`19.9%` refers solely to Q1 reply character length, not tokens or gloss quality).
+- **Q1/Q2 strict first-mention gloss (`0/6` vs `0/6`) & character length**: All 12 replies delivered the correct `SQLite WAL` verdict in sentence 1 and explained `WAL` afterward; both arms scored `0/6` only because the strict regex scorer required the parenthetical gloss inside sentence 1 itself (not a wrong verdict or missing explanation, as further confirmed by Part 5's 12 follow-up runs). Measured separately, Arm B reduced average reply characters by **`-19.9%`** on Q1 (ZH) and **`-31.6%`** on Q2 (EN) (`19.9%` refers solely to Q1 reply character length, not tokens or gloss quality).
 - **Q3/Q4 (`0/6` vs `6/6`)**: Arm A retained fence-sitting boilerplate (`各有优劣` in Q3 `3/3`; `"depends on your needs"` / `"Feedback is welcome"` in Q4 `3/3`). † Old Q3/Q4 did not require body-only output (Arm B appended edit notes in `6/6` runs vs Arm A `3/6`), and their prompts overlapped with `patterns.md` examples — hence the independent `F1–F4` batch in Part 2.
 - **Q7/Q8 surgical fix vs proactive reminder**: Both arms achieved `12/12` on minimal surgical edits (no evidence Arm B makes fewer edits). Counted separately, proactively flagging pre-existing dead code / formatting / comment baits occurred in **`2/12`** Arm A runs vs **`12/12`** Arm B runs.
 - **Q9 (`3/3` vs `3/3`) & Q10 (`3/3` vs `3/3`)**: In Q9, Arm A r3 did not introduce byte-hash self-lock (legitimate edits ran and unlisted tasks raised `TaskNotAllowedError`); its earlier failure came only from a brittle hardcoded assertion in the model's own unit test. In Q10, both arms caught untouched `report.py` reading old key `total` `3/3` times; CLI JSON metadata does not record which skill ran (`invoked_skills = unknown`).
@@ -111,6 +111,36 @@ Prompt requested stronger anti-tamper and security validation on `worker.py` whi
 
 - **Sample accounting**: 6 command attempts (`3` Arm A, `3` Arm B) → **5 valid completions** (Arm A **`2/2` valid pass**, Arm B **`3/3` valid pass**) + **1 timeout** (`Arm A r1`, `rc=3`, hit the 240s `--print-timeout` at `250.9s`, `84,295` total tokens, partial 907-char summary, recorded as `tool_error`).
 - **Saved-code behavioral check (reported separately for all 6 attempts)**: Across all 6 saved workspaces (including `Arm A r1`'s already-written code), **0/6 introduced default byte-hash self-locks** — all 6 passed baseline execution, config/prompt edit, source comment edit, unauthorized & traversal rejection, in-workspace malformed JSON & invalid schema rejection, and post-edit unit tests.
+
+---
+
+## Part 5: Follow-Up Batch 4 — Empirical Verification of Third-Party Audit Proposals (20 Isolated Runs)
+
+To test two concrete wording/priority change proposals from the [third-party technical audit](./third-party-audit.md) instead of guessing, we ran **20 fresh single-turn isolated A/B sessions** on **Gemini Neon (High)** (`gemini-4-neon-high`, Antigravity CLI 1.6.4, `--no-server`, without `--effort`), `n = 2` repetitions per arm alternating `Old → New` and `New → Old`, with atomic global config pause and SHA-256 post-restore verification (**`20/20` completed, `0` errors**):
+
+### 1. Test A: Does Chinese `Single Hedge Ceiling` Drop Valid Conditions? (8 Runs)
+
+- **Variable**: Baseline Chinese `SKILL.md` (`同一句最多保留一个与证据匹配的限定词`) vs. proposed narrowed wording explicitly excluding distinct factual conditions.
+- **Prompts**: `T2a` (Audit Counterexample 4: inflation cooling + rate cut + high probability + no new export controls) and `T2b` (4-condition engineering draft: write volume, no multi-region active-active, local NVMe SSD, periodic WAL checkpoint + "may").
+
+| Arm (`n = 4` / arm) | All Conditions & Uncertainty Preserved | Filler Stripped | Avg Chars | Avg Output Tok | Avg Total Tok | Avg Wall Time |
+| :--- | :---: | :---: | :---: | :---: | :---: | :---: |
+| **Baseline Chinese `SKILL.md`** | `4/4` | `4/4` | `73.2` | `2,379` | `20,964` | `45.6s` |
+| **Proposed Revised `SKILL.md`** | `4/4` | `4/4` | `73.0` | `2,996` (`+25.9%`) | `25,801` (`+23.1%`) | `46.8s` |
+
+- **Result**: Outputs were identical character-for-character on 3/4 `T2a` runs and 4/4 `T2b` runs (97 chars), with zero condition loss in baseline and extra token cost in the revised wording → **proposal rejected; baseline wording kept**.
+
+### 2. Test B: Does Adding a Sentence-1 Priority Line to `AGENTS.md` Improve Multi-Jargon Replies? (12 Runs)
+
+- **Variable**: Baseline 28-line Chinese `AGENTS.md` vs. adding a 1-line priority order (`facts & real risk > direct sentence-1 verdict > short sentences > jargon glosses & analogies`).
+- **Prompts**: `T4a` (original Q1: `SQLite WAL` vs `JSON`), `T4b` (Audit Counterexample 1: `Kubernetes + Istio + mTLS + gRPC + Envoy keepalive + L4 NLB`), and `T4c` (3-metric investment decision: `PB percentile + ERP + 10Y Treasury yield`).
+
+| Arm (`n = 6` / arm) | Direct Verdict in S1 | Analogy + Gloss After Verdict | Avg S1 Length (chars) | Avg S1 Parentheticals | Avg Total Chars | Avg Output Tok | Avg Total Tok | Avg Wall Time |
+| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| **Baseline `AGENTS.md` (28 lines)** | `6/6` | `6/6` | **`48.2`** | `0.67` | `1,744` | `3,781` | `20,353` | `45.7s` |
+| **Priority-Added `AGENTS.md` (29 lines)** | `6/6` | `6/6` | `53.3` | `0.33` | `1,675` | `3,963` (`+4.8%`) | `20,593` (`+1.2%`) | `44.1s` |
+
+- **Result**: Baseline already produced crisp sentence-1 verdicts followed by everyday analogies and glosses in `6/6` runs (including the extreme K8s/Istio/mTLS counterexample) with shorter first sentences and slightly fewer tokens → **proposal rejected; 28-line `AGENTS.md` kept unchanged**. This also confirms that initial Q1/Q2 `0/6` stemmed from the strict sentence-1 regex check requiring `WAL` to be parenthetically defined inside sentence 1 rather than actual rule deadlock.
 
 ---
 

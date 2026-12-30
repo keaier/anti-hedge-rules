@@ -46,7 +46,7 @@ Check against [patterns.md](./references/patterns.md):
 - **Claim-Forward**: open paragraphs with the conclusion or core contribution, not throat-clearing.
 - **Positive Scope**: state what IS covered ("Applies to X under Y") instead of listing what is not claimed.
 - **Single Hedge Ceiling**: at most one calibrated qualifier per sentence, anchored to the concrete reason (sample size, time window, assumption).
-- **Clean Structure & Plain Language**: group real limitations into one dedicated spot instead of sprinkling them across openings and endings; mix sentence lengths; explain specialized jargon inline in plain language on first use.
+- **Clean Structure & Plain Language**: group real limitations into one dedicated spot instead of sprinkling them across openings and endings; mix sentence lengths; explain specialized jargon inline in plain language on first use in Direct Answer Mode (in Draft Cleaning Mode, add glosses only if the draft targets non-specialists).
 
 ### 4. Final Gate Check
 Before outputting, verify every box:

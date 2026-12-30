@@ -30,7 +30,7 @@ Synthesized from `Kiterlin/anti-defensive-writing`, `op7418/Humanizer-zh`, `LinY
 ## 5. Apologies & Process Logs
 | Pattern | Problem | Rewrite Direction |
 | :--- | :--- | :--- |
-| "First we tried X, hit an error, switched to Y, and finally landed on Z." / "一开始试了 X，报错后改用 Y，最后选了 Z。" | Chronology hides the choice | "We chose Z. Earlier, we switched from X to Y after an error in X." / "最终选了 Z。此前试过 X，报错后改用 Y。" |
+| "First we tried X, hit an error, switched to Y, and finally landed on Z." / "一开始试了 X，报错后改用 Y，最后选了 Z。" | Trial-and-error log buries the decision | "We chose Z (X errored and was dropped)." / "最终选了 Z（X 方案报错，已弃用）。" |
 | "本文仅作粗浅探讨，挂一漏万，欢迎指正" | Performative modesty | Delete |
 
 ## 6. AI Templates & Forced Triplets
