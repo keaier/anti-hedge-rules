@@ -116,6 +116,7 @@ Prompt requested stronger anti-tamper and security validation on `worker.py` whi
 
 ## Scope & Limitations
 
+- **Network & timing caveat**: All wall-clock timings (`elapsed_s`) were measured over a live local network and include network round-trips, server queueing jitter, and `--no-server` CLI cold-start overhead; treat timing figures as end-to-end reference observations rather than exact pure-model latency (Token counts are counted server-side and are unaffected by network speed).
 - **Single model & runtime**: All runs used Gemini Neon (High) via Antigravity CLI 1.6.4. Results on Codex, Claude Code, Hermes, or smaller/faster models are not measured here.
 - **Small sample size per cell**: `n = 3` repetitions per task per arm surfaces concrete behavioral patterns and failure modes, not population-level statistical significance.
 - **Unobservable skill invocation**: Antigravity CLI `--output-format json` does not log which skills were activated during a turn, so skill attribution remains `unknown`.
